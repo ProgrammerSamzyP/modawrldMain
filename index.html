@@ -1,0 +1,1693 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Moda Wrld | Swag</title>
+    <link rel="icon" href="logo.jpeg" type="image/png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAEisomB-MUvDacEUM20unmN00cQDYV_AU",
+            authDomain: "moda-wrld.firebaseapp.com",
+            databaseURL: "https://moda-wrld-default-rtdb.firebaseio.com",
+            projectId: "moda-wrld",
+            storageBucket: "moda-wrld.firebasestorage.app",
+            messagingSenderId: "226814841837",
+            appId: "1:226814841837:web:e08a998fd705dcf2f24de4",
+            measurementId: "G-W3Q39VDF29"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        (function() { emailjs.init("ZaVnTUOOWiA6K9U0r"); })();
+
+        const ADMIN_EMAIL = "modawrld61@gmail.com";
+
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            navy: "#000000",
+                            gold: "#C41E3A",
+                            charcoal: "#2C2C2C",
+                            offwhite: "#FFFFFF",
+                            cream: "#F5F5F0",
+                            whatsapp: "#25D366",
+                        },
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', "serif"],
+                        sans: ['"Montserrat"', "sans-serif"],
+                    },
+                    animation: {
+                        "fade-in": "fadeIn 1s ease-out",
+                        "slide-up": "slideUp 0.8s ease-out",
+                    },
+                    keyframes: {
+                        fadeIn: { "0%": { opacity: "0" }, "100%": { opacity: "1" } },
+                        slideUp: {
+                            "0%": { transform: "translateY(20px)", opacity: "0" },
+                            "100%": { transform: "translateY(0)", opacity: "1" },
+                        },
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        html { scroll-behavior: smooth; font-size: 14px; }
+        @media (min-width: 640px) { html { font-size: 16px; } }
+        body { overflow-x: hidden; }
+        #account-dropdown {
+            position: absolute; top: 100%; right: 0; margin-top: 0.5rem;
+            width: 16rem; background: white; border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb; z-index: 50; display: none;
+        }
+        #account-dropdown.active { display: block; animation: fadeIn 0.2s ease-out; }
+        #mobile-menu {
+            position: absolute; top: 100%; left: 0; right: 0;
+            background: white; border-top: 1px solid #e5e7eb;
+            z-index: 40; max-height: calc(100vh - 4rem); overflow-y: auto;
+        }
+        #toast {
+            position: fixed; bottom: 20px; left: 50%;
+            transform: translateX(-50%) translateY(150%);
+            z-index: 9999; max-width: 90vw; min-width: 300px;
+            transition: transform 0.3s ease-in-out;
+        }
+        @media (min-width: 768px) {
+            #toast { bottom: 30px; right: 30px; left: auto; transform: translateX(0) translateY(150%); }
+        }
+        #toast.show { transform: translateX(-50%) translateY(0); }
+        @media (min-width: 768px) { #toast.show { transform: translateX(0) translateY(0); } }
+        .payment-method { transition: all 0.3s ease; border: 2px solid transparent; }
+        .payment-method:hover, .payment-method.selected {
+            border-color: #c41e3a; background: rgba(196, 30, 58, 0.1);
+        }
+        .whatsapp-float {
+            position: fixed; bottom: 90px; right: 20px;
+            z-index: 40; animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        .product-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;
+        }
+        @media (min-width: 640px) { .product-grid { gap: 1.5rem; } }
+        @media (min-width: 768px) { .product-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (min-width: 1024px) { .product-grid { grid-template-columns: repeat(4, 1fr); } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #000; border-radius: 3px; }
+        .luxury-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); }
+        input:focus, select:focus, textarea:focus {
+            outline: none; border-color: #c41e3a;
+            box-shadow: 0 0 0 3px rgba(196, 30, 58, 0.1);
+        }
+        .password-toggle {
+            position: absolute; right: 12px; top: 50%;
+            transform: translateY(-50%); cursor: pointer; color: #9ca3af;
+        }
+        .password-toggle:hover { color: #c41e3a; }
+        .password-input-container { position: relative; }
+        .mobile-bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: white; border-top: 1px solid #e5e7eb;
+            z-index: 45; padding-bottom: env(safe-area-inset-bottom);
+        }
+        .step-indicator { transition: all 0.3s ease; }
+        .step-indicator.active { background: #000000; color: white; }
+        .step-indicator.completed { background: #25d366; color: white; }
+        .luxury-card { position: relative; box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.2); }
+        .luxury-card::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            border: 2px solid transparent; transition: border-color 0.3s ease; pointer-events: none;
+        }
+        .luxury-card:hover::before { border-color: #c41e3a; }
+        @media (max-width: 767px) {
+            .modal-scroll { max-height: calc(90vh - 80px) !important; padding-bottom: 1rem; }
+        }
+        #map { height: 250px; border-radius: 0.5rem; z-index: 1; margin-top: 0.5rem; }
+        #map-container { transition: all 0.3s ease; }
+        .discount-badge { background: #ff4444; color: white; padding: 2px 6px; border-radius: 3px; font-size: 0.7rem; margin-left: 5px; }
+        .order-card { border-left: 4px solid #C41E3A; transition: all 0.3s ease; }
+        .order-card:hover { box-shadow: 0 10px 25px rgba(0,0,0,0.1); transform: translateY(-2px); }
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+        .status-pending { background: #FEF3C7; color: #D97706; }
+        .status-processing { background: #DBEAFE; color: #2563EB; }
+        .status-confirmed { background: #F3E8FF; color: #7C3AED; }
+        .status-shipped { background: #D1FAE5; color: #059669; }
+        .status-delivered { background: #E0E7FF; color: #4F46E5; }
+        .status-cancelled { background: #FEE2E2; color: #DC2626; }
+        .admin-nav-btn { padding: 8px 16px; border-radius: 8px; transition: all 0.2s; }
+        .admin-nav-btn.active { background: #000; color: white; }
+    </style>
+</head>
+<body class="font-sans text-brand-charcoal bg-brand-offwhite antialiased">
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-brand-navy text-brand-gold border-b border-gray-800 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <div class="flex-shrink-0 cursor-pointer" onclick="router('home')">
+                    <h1 class="flex items-center">
+                        <img src="modalogo2.jpeg" alt="Moda Wrld Logo" class="h-16 md:h-20 w-auto object-contain" />
+                    </h1>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a onclick="router('home')" class="text-sm uppercase tracking-widest text-brand-gold hover:text-brand-offwhite cursor-pointer">Home</a>
+                    <a onclick="filterCategory('all')" class="text-sm uppercase tracking-widest text-brand-gold hover:text-brand-offwhite cursor-pointer">Shop</a>
+                    <a onclick="router('about')" class="text-sm uppercase tracking-widest text-brand-gold hover:text-brand-offwhite cursor-pointer">Story</a>
+                    <a onclick="router('contact')" class="text-sm uppercase tracking-widest text-brand-gold hover:text-brand-offwhite cursor-pointer">Contact</a>
+                </div>
+                <div class="flex items-center space-x-4 md:space-x-6 relative">
+                    <button onclick="toggleCart()" class="text-brand-gold hover:text-brand-offwhite transition-colors relative">
+                        <i class="fa-solid fa-bag-shopping text-xl"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-brand-gold text-brand-navy text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center opacity-0">0</span>
+                    </button>
+                    <div class="relative">
+                        <button onclick="toggleAccountDropdown(event)" class="text-brand-gold hover:text-brand-offwhite transition-colors relative" id="account-btn">
+                            <i class="fa-regular fa-user text-xl"></i>
+                        </button>
+                        <div id="account-dropdown" class="hidden">
+                            <div id="account-dropdown-content"></div>
+                        </div>
+                    </div>
+                    <button class="md:hidden text-2xl text-brand-gold hover:text-brand-offwhite" onclick="toggleMobileMenu()">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-white">
+            <div class="px-4 py-2 space-y-1">
+                <a onclick="router('home'); toggleMobileMenu();" class="block px-3 py-3 text-base font-medium hover:bg-gray-50 border-b border-gray-100 rounded">Home</a>
+                <a onclick="filterCategory('all'); toggleMobileMenu();" class="block px-3 py-3 text-base font-medium hover:bg-gray-50 border-b border-gray-100 rounded">Shop All</a>
+                <a onclick="router('about'); toggleMobileMenu();" class="block px-3 py-3 text-base font-medium hover:bg-gray-50 border-b border-gray-100 rounded">Our Story</a>
+                <a onclick="router('contact'); toggleMobileMenu();" class="block px-3 py-3 text-base font-medium hover:bg-gray-50 border-b border-gray-100 rounded">Contact</a>
+                <div id="mobile-auth-section" class="pt-4 pb-2"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main id="app" class="pt-16 md:pt-20 min-h-screen pb-20 md:pb-0"></main>
+
+    <!-- Mobile Bottom Navigation -->
+    <div class="mobile-bottom-nav md:hidden" id="bottom-nav">
+        <div class="flex justify-around items-center h-16">
+            <button onclick="router('home')" class="flex flex-col items-center justify-center w-full h-full text-brand-navy" id="nav-home">
+                <i class="fa-solid fa-home text-lg mb-1"></i>
+                <span class="text-[10px] uppercase tracking-wider">Home</span>
+            </button>
+            <button onclick="filterCategory('all')" class="flex flex-col items-center justify-center w-full h-full text-gray-400" id="nav-shop">
+                <i class="fa-solid fa-shop text-lg mb-1"></i>
+                <span class="text-[10px] uppercase tracking-wider">Shop</span>
+            </button>
+            <button onclick="toggleCart()" class="flex flex-col items-center justify-center w-full h-full text-gray-400 relative" id="nav-cart">
+                <i class="fa-solid fa-bag-shopping text-lg mb-1"></i>
+                <span class="text-[10px] uppercase tracking-wider">Cart</span>
+                <span id="mobile-cart-badge" class="absolute top-2 right-6 w-2 h-2 bg-brand-gold rounded-full hidden"></span>
+            </button>
+            <button onclick="toggleAccountMenu()" class="flex flex-col items-center justify-center w-full h-full text-gray-400" id="nav-account">
+                <i class="fa-regular fa-user text-lg mb-1"></i>
+                <span class="text-[10px] uppercase tracking-wider">Account</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Shopping Cart Drawer -->
+    <div id="cart-drawer" class="fixed inset-0 z-[60] hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="toggleCart()"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl transform transition-transform translate-x-full duration-300 flex flex-col" id="cart-panel">
+            <div class="p-4 md:p-6 border-b border-gray-100 flex justify-between items-center bg-brand-navy text-brand-offwhite">
+                <h2 class="font-serif text-xl md:text-2xl">Your Cart</h2>
+                <button onclick="toggleCart()" class="hover:text-brand-gold transition-colors p-2">
+                    <i class="fa-solid fa-xmark text-2xl"></i>
+                </button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-4"></div>
+            <div class="p-4 md:p-6 border-t border-gray-100 bg-gray-50">
+                <div class="flex justify-between mb-4 text-lg font-bold">
+                    <span>Total</span><span id="cart-total">₦0.00</span>
+                </div>
+                <button onclick="openCheckoutModal()" class="w-full bg-brand-navy text-brand-offwhite py-3 md:py-4 font-bold uppercase tracking-widest hover:bg-brand-gold hover:text-brand-navy transition-all rounded-sm">
+                    Proceed to Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeCheckoutModal()"></div>
+        <div class="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto relative shadow-2xl animate-slide-up modal-scroll pb-16 md:pb-0">
+            <button onclick="closeCheckoutModal()" class="absolute top-4 right-4 z-10 w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div class="p-6 md:p-8">
+                <div class="flex items-center justify-center mb-8">
+                    <div class="flex items-center space-x-2 md:space-x-4">
+                        <div class="step-indicator active w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" id="step-1-indicator">1</div>
+                        <div class="w-8 md:w-12 h-1 bg-gray-200" id="step-line-1"></div>
+                        <div class="step-indicator w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-bold text-gray-500" id="step-2-indicator">2</div>
+                        <div class="w-8 md:w-12 h-1 bg-gray-200" id="step-line-2"></div>
+                        <div class="step-indicator w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-bold text-gray-500" id="step-3-indicator">3</div>
+                    </div>
+                </div>
+                <div id="checkout-step-1" class="checkout-step">
+                    <!-- Customer Details Form -->
+                    <h2 class="font-serif text-2xl font-bold text-brand-navy mb-6">Customer Details</h2>
+                    <form onsubmit="proceedToStep2(event)" class="space-y-4">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">First Name *</label>
+                                <input type="text" name="firstName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Last Name *</label>
+                                <input type="text" name="lastName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg" />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Email Address *</label>
+                            <input type="email" name="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Phone Number *</label>
+                            <input type="tel" name="phone" required placeholder="+234 801 234 5678" class="w-full px-4 py-3 border border-gray-300 rounded-lg" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Delivery Address *</label>
+                            <textarea name="address" rows="2" required placeholder="Street address, landmark" class="w-full px-4 py-3 border border-gray-300 rounded-lg"></textarea>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">City *</label>
+                                <input type="text" name="city" id="delivery-city" required onchange="calculateDeliveryFee()" placeholder="e.g., Lagos, Ibadan, Ado Ekiti" class="w-full px-4 py-3 border border-gray-300 rounded-lg" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">State *</label>
+                                <select name="state" id="delivery-state" required onchange="calculateDeliveryFee()" class="w-full px-4 py-3 border border-gray-300 rounded-lg">
+                                    <option value="">Select State</option>
+                                    <option value="Lagos">Lagos</option>
+                                    <option value="Oyo">Oyo (Ibadan)</option>
+                                    <option value="Ogun">Ogun</option>
+                                    <option value="Ekiti">Ekiti (ABUAD)</option>
+                                    <option value="Osun">Osun</option>
+                                    <option value="Ondo">Ondo</option>
+                                    <option value="Abuja">Abuja (FCT)</option>
+                                    <option value="Rivers">Rivers</option>
+                                    <option value="Kano">Kano</option>
+                                    <option value="Other">Other State</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Delivery Location Type</label>
+                            <div class="flex flex-wrap items-center gap-4 mt-2">
+                                <label class="flex items-center gap-2">
+                                    <input type="radio" name="locationType" value="abuad" onchange="calculateDeliveryFee(); showMapForLocation();" class="w-4 h-4 text-brand-navy" />
+                                    <span class="text-sm">ABUAD Campus (₦3,000)</span>
+                                </label>
+                                <label class="flex items-center gap-2">
+                                    <input type="radio" name="locationType" value="lagos" onchange="calculateDeliveryFee(); showMapForLocation();" class="w-4 h-4 text-brand-navy" />
+                                    <span class="text-sm">Lagos/Ibadan (₦5,000)</span>
+                                </label>
+                                <label class="flex items-center gap-2">
+                                    <input type="radio" name="locationType" value="other" onchange="calculateDeliveryFee(); showMapForLocation();" class="w-4 h-4 text-brand-navy" checked />
+                                    <span class="text-sm">Other States (₦8,000)</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div id="map-container" class="mt-4 hidden">
+                            <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Confirm Delivery Point on Map</label>
+                            <div id="map"></div>
+                            <input type="hidden" id="map-lat" name="mapLat" />
+                            <input type="hidden" id="map-lng" name="mapLng" />
+                            <p class="text-xs text-gray-500 mt-1">Click and drag the marker to set exact delivery location (optional).</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg mt-4">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-600">Subtotal</span>
+                                <span class="font-bold" id="checkout-subtotal">₦0.00</span>
+                            </div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-600">Delivery Fee</span>
+                                <span class="font-bold" id="checkout-delivery">₦0.00</span>
+                            </div>
+                            <div class="border-t border-gray-200 pt-2 flex justify-between items-center">
+                                <span class="font-bold text-lg">Total</span>
+                                <span class="font-bold text-xl text-brand-navy" id="checkout-total">₦0.00</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 mt-4">
+                            <input type="checkbox" id="save-details" class="w-4 h-4 text-brand-navy rounded" />
+                            <label for="save-details" class="text-sm text-gray-600">Save these details for next time</label>
+                        </div>
+                        <button type="submit" class="w-full bg-brand-navy text-brand-offwhite py-4 rounded-lg font-bold uppercase tracking-widest hover:bg-brand-gold hover:text-brand-navy transition-all mt-6">
+                            Continue to Payment
+                        </button>
+                    </form>
+                </div>
+                <div id="checkout-step-2" class="checkout-step hidden">
+                    <h2 class="font-serif text-2xl font-bold text-brand-navy mb-2">Payment Method</h2>
+                    <p class="text-gray-500 text-sm mb-6">preferred payment option trusted and reliable</p>
+                    <div class="space-y-3 mb-6">
+                        <div class="payment-method p-4 rounded-lg border border-gray-200 cursor-pointer flex items-center gap-4" onclick="selectPaymentMethod('paystack')" id="method-paystack">
+                            <div class="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600">
+                                <i class="fa-solid fa-credit-card text-xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bold text-brand-navy">Pay with Card/Bank</h3>
+                                <p class="text-xs text-gray-500">Visa, Mastercard, Verve, Bank Transfer</p>
+                            </div>
+                            <div class="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center check-circle">
+                                <div class="w-3 h-3 rounded-full bg-brand-navy hidden check-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-600">Subtotal</span>
+                            <span class="font-bold" id="payment-subtotal">₦0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-600">Delivery Fee</span>
+                            <span class="font-bold" id="payment-delivery">Free</span>
+                        </div>
+                        <div class="border-t border-gray-200 pt-2 flex justify-between items-center">
+                            <span class="font-bold text-lg">Total</span>
+                            <span class="font-bold text-xl text-brand-navy" id="payment-total">₦0.00</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="goToStep(1)" class="flex-1 border border-gray-300 text-gray-700 py-3 rounded-lg font-bold uppercase tracking-wider hover:bg-gray-50">Back</button>
+                        <button onclick="proceedToStep3()" class="flex-1 bg-brand-navy text-brand-offwhite py-3 rounded-lg font-bold uppercase tracking-wider hover:bg-brand-gold hover:text-brand-navy">Continue</button>
+                    </div>
+                </div>
+                <div id="checkout-step-3" class="checkout-step hidden">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-brand-navy rounded-full flex items-center justify-center text-brand-gold text-2xl mx-auto mb-4">
+                            <i class="fa-solid fa-lock"></i>
+                        </div>
+                        <h2 class="font-serif text-2xl font-bold text-brand-navy mb-2">Complete Payment</h2>
+                        <p class="text-gray-500 text-sm">
+                            You're about to pay <span class="font-bold text-brand-navy" id="final-amount">₦0.00</span>
+                        </p>
+                    </div>
+                    <div id="payment-form-container"></div>
+                    <div class="mt-6 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                        <p class="text-xs text-yellow-800 text-center">
+                            <i class="fa-solid fa-shield-halved mr-2"></i> Your payment is secured with 256-bit SSL encryption
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal, Forgot Modal, Product Modal -->
+    <div id="auth-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeAuthModal()"></div>
+        <div class="bg-white rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto relative shadow-2xl animate-slide-up modal-scroll pb-16 md:pb-0">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 z-10 w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div id="auth-content" class="p-6 md:p-8"></div>
+        </div>
+    </div>
+
+    <div id="forgot-modal" class="fixed inset-0 z-[75] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeForgotModal()"></div>
+        <div class="bg-white rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto relative shadow-2xl animate-slide-up modal-scroll pb-16 md:pb-0">
+            <button onclick="closeForgotModal()" class="absolute top-4 right-4 z-10 w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div id="forgot-content" class="p-6 md:p-8"></div>
+        </div>
+    </div>
+
+    <div id="product-modal" class="fixed inset-0 z-[70] hidden flex items-end md:items-center justify-center md:p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeProductModal()"></div>
+        <div class="bg-white rounded-t-2xl md:rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto relative shadow-2xl animate-slide-up md:animate-fade-in modal-scroll pb-16 md:pb-0">
+            <button onclick="closeProductModal()" class="absolute top-4 right-4 z-10 w-10 h-10 bg-white/90 backdrop-blur rounded-full flex items-center justify-center hover:bg-gray-100 shadow-lg">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div id="modal-content" class="grid md:grid-cols-2 gap-0"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="bg-brand-navy text-brand-offwhite px-6 py-4 rounded-lg shadow-2xl transition-all duration-300 flex items-center gap-3">
+        <i class="fa-solid fa-check-circle text-brand-gold text-lg"></i>
+        <span id="toast-message" class="text-sm md:text-base font-medium"></span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-brand-navy text-brand-offwhite pt-12 md:pt-16 pb-24 md:pb-8 mt-12 md:mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+                <div class="col-span-2 md:col-span-1">
+                    <h3 class="font-serif text-2xl font-bold mb-4 text-brand-gold">MODA WRLD</h3>
+                    <p class="text-gray-300 text-sm leading-relaxed mb-4">Redefining luxury streetwear with exclusivity and swag.</p>
+                    <div class="flex space-x-3">
+                        <a href="https://www.instagram.com/mvdebymoda" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-gold hover:text-brand-navy transition-all">
+                            <i class="fa-brands fa-instagram"></i></a>
+                        <a href="https://www.tiktok.com/@mvdebymoda" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-brand-gold hover:text-brand-navy transition-all">
+                            <i class="fa-brands fa-tiktok"></i></a>
+                        <a href="https://wa.me/2349078859896" target="_blank" class="w-8 h-8 rounded-full bg-brand-whatsapp flex items-center justify-center hover:scale-110 transition-all">
+                            <i class="fa-brands fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold uppercase tracking-widest mb-4 text-xs md:text-sm">Shop</h4>
+                    <ul class="space-y-2 text-gray-300 text-xs md:text-sm">
+                        <li><a href="#" onclick="filterCategory('LH4H')" class="hover:text-brand-gold transition-colors">LH4H</a></li>
+                        <li><a href="#" onclick="filterCategory('Vengeance Arc.26')" class="hover:text-brand-gold transition-colors">Vengeance arc.26</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold uppercase tracking-widest mb-4 text-xs md:text-sm">Support</h4>
+                    <ul class="space-y-2 text-gray-300 text-xs md:text-sm">
+                        <li><a href="#" onclick="router('contact')" class="hover:text-brand-gold transition-colors">Contact Us</a></li>
+                        <li><a href="https://wa.me/2349078859896?text=Hi%20Moda%20Wrld,%20I%20need%20help" target="_blank" class="hover:text-brand-gold transition-colors">WhatsApp Support</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold uppercase tracking-widest mb-4 text-xs md:text-sm">Contact</h4>
+                    <a href="https://wa.me/2349078859896?text=Hi%20Moda%20Wrld,%20I'm%20interested%20in%20your%20products" target="_blank" class="inline-flex items-center gap-2 bg-brand-whatsapp px-3 py-2 rounded text-xs font-bold hover:scale-105 transition-transform w-full justify-center md:justify-start mb-2">
+                        <i class="fa-brands fa-whatsapp"></i> Contact us via WhatsApp</a>
+                    <p class="text-xs text-gray-400 mt-2">Fast response guaranteed</p>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-6 md:pt-8 text-center text-gray-400 text-xs">
+                <p>&copy; 2024 Moda Wrld. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+
+
+    <script>
+        // ---------- CONFIGURATION ----------
+        const CONFIG = {
+            paystack: { publicKey: "pk_live_b16889dbfcb36d563de40962373f25906f47a542", enabled: true },
+            // paystack: { publicKey: "pk_test_3e2b0630ceccd8cd2f5dae7998ee3638c7f780a3", enabled: true },
+            whatsapp: { number: "2349078859896", enabled: true },
+            delivery: { abuadFee: 3000, lagosIbadanFee: 5000, standardFee: 8000 },
+            emailjs: {
+                serviceId: "service_khx9whd",
+                ownerTemplateId: "template_is218p2",
+                customerTemplateId: "template_70odatd",
+            },
+        };
+
+        // ---------- PRODUCTS ----------
+        const products = [
+            { id: 1, name: "MODA.EXE LONGSLEEVE", price: 28000, originalPrice: 35000, category: "Vengeance Arc.26", image: "Product-one.jpeg", description: 'MODA.exe long sleeves feature "Moda 2026" in bold black, white, and red.', inStock: true, badge: "Best Seller", sizes: ["XS", "S", "M", "L", "XL", "XXL"] },
+            { id: 2, name: "DUAL REALITY TEE", price: 21600, originalPrice: 27000, category: "Vengeance Arc.26", image: "Product-two.jpeg", description: "Oversized fit, fleece-lined interior.", inStock: true, badge: "New", sizes: ["XS", "S", "M", "L", "XL", "XXL"] },
+            { id: 3, name: "MODA BLACK NAIJA TEE", price: 20000, originalPrice: 25000, category: "LH4H", image: "Product-three.jpeg", description: "MODA BLACK NAIJA TEE all about that hustle.", inStock: true, badge: "New", sizes: ["XS", "S", "M", "L", "XL", "XXL"] },
+            { id: 4, name: "MODA Bloody NAIJA TEE", price: 20000, originalPrice: 25000, category: "LH4H", image: "Product-four.jpeg", description: "Tribute to the sacrifice and blood that built the Naija spirit.", inStock: true, badge: "Best Seller", sizes: ["XS", "S", "M", "L", "XL", "XXL"] },
+            { id: 5, name: "MODA WHITE NAIJA TEE", price: 20000, originalPrice: 25000, category: "LH4H", image: "Product-five.jpeg", description: "MODA WHITE NAIJA TEE all about that hustle.", inStock: true, badge: "New", sizes: ["XS", "S", "M", "L", "XL", "XXL"] },
+            { id: 6, name: "MODA HERITAGE 61 SHORT", price: 24000, originalPrice: 30000, category: "Vengeance Arc.26", image: "Product-six.jpeg", description: "MODA HERITAGE 61 shorts pay homage to the legacy of the 61 frat.", inStock: true, badge: "New", sizes: ["XS", "S", "M", "L", "XL", "XXL"] },
+            { id: 7, name: "MODA BABY LONGSLEEVE", price: 19200, originalPrice: 24000, category: "Vengeance Arc.26", image: "Product-seven.jpeg", description: "Bold meets Boujee, period", inStock: true, badge: "Limited", sizes: ["XS", "S", "M", "L", "XL", "XXL"] },
+        ];
+
+        // ---------- STATE ----------
+        let cart = [];
+        let wishlist = [];
+        let currentUser = null;
+        let currentCategory = "all";
+        let checkoutData = { customer: null, paymentMethod: null, deliveryFee: 0 };
+        let currentSelectedSize = "";
+        let map = null;
+        let marker = null;
+        let isAdmin = false;
+
+        // ---------- FIREBASE LISTENERS ----------
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                currentUser = { id: user.uid, name: user.displayName || 'User', email: user.email, phone: user.phoneNumber || '' };
+                isAdmin = user.email === ADMIN_EMAIL;
+                localStorage.setItem("moda_user", JSON.stringify(currentUser));
+                loadUserData(user.uid);
+            } else {
+                currentUser = null;
+                isAdmin = false;
+                localStorage.removeItem("moda_user");
+                loadLocalCart();
+            }
+            updateAuthUI();
+        });
+
+        async function loadUserData(uid) {
+            try {
+                const userDoc = await db.collection('users').doc(uid).get();
+                if (userDoc.exists) {
+                    const data = userDoc.data();
+                    cart = data.cart || [];
+                    wishlist = data.wishlist || [];
+                    if (data.name) currentUser.name = data.name;
+                    if (data.phone) currentUser.phone = data.phone;
+                    localStorage.setItem("moda_user", JSON.stringify(currentUser));
+                }
+                updateCartUI();
+                updateWishlistUI();
+            } catch (error) { console.error("Error loading user data:", error); loadLocalCart(); }
+        }
+
+        async function saveUserData() {
+            if (!currentUser?.id) return;
+            try {
+                await db.collection('users').doc(currentUser.id).set({
+                    name: currentUser.name, email: currentUser.email, phone: currentUser.phone || '',
+                    cart: cart, wishlist: wishlist,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+            } catch (error) {
+                console.error("Error saving user data:", error);
+                localStorage.setItem("moda_cart", JSON.stringify(cart));
+                localStorage.setItem("moda_wishlist", JSON.stringify(wishlist));
+            }
+        }
+
+        function loadLocalCart() {
+            cart = JSON.parse(localStorage.getItem("moda_cart")) || [];
+            wishlist = JSON.parse(localStorage.getItem("moda_wishlist")) || [];
+            updateCartUI();
+            updateWishlistUI();
+        }
+
+        async function saveOrder(orderData) {
+            if (!currentUser?.id) return;
+            try {
+                const docRef = await db.collection('orders').add({
+                    userId: currentUser.id,
+                    customerName: currentUser.name,
+                    customerEmail: currentUser.email,
+                    ...orderData,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    status: 'pending'
+                });
+                await db.collection('notifications').add({
+                    type: 'new_order',
+                    orderId: docRef.id,
+                    orderRef: orderData.orderId,
+                    customerName: currentUser.name,
+                    total: orderData.total,
+                    items: orderData.items,
+                    read: false,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            } catch (error) { console.error("Error saving order:", error); }
+        }
+
+        async function getAllOrders() {
+            try {
+                const snapshot = await db.collection('orders').orderBy('createdAt', 'desc').get();
+                return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), createdAt: doc.data().createdAt?.toDate() || new Date() }));
+            } catch (error) { console.error("Error fetching orders:", error); return []; }
+        }
+
+        async function getUserOrders() {
+            if (!currentUser?.id) return [];
+            try {
+                const snapshot = await db.collection('orders').where('userId', '==', currentUser.id).orderBy('createdAt', 'desc').get();
+                return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), createdAt: doc.data().createdAt?.toDate() || new Date() }));
+            } catch (error) { console.error("Error fetching user orders:", error); return []; }
+        }
+
+        async function updateOrderStatus(orderId, newStatus) {
+            if (!isAdmin) { showToast("Unauthorized access"); return; }
+            try {
+                await db.collection('orders').doc(orderId).update({
+                    status: newStatus,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                showToast(`Order status updated to ${newStatus}`);
+                if (newStatus === 'delivered') {
+                    const orderDoc = await db.collection('orders').doc(orderId).get();
+                    if (orderDoc.exists) {
+                        // Send delivery notification logic here
+                    }
+                }
+                router('admin');
+            } catch (error) { console.error("Error updating order:", error); showToast("Failed to update order status"); }
+        }
+
+        async function deleteOrder(orderId) {
+            if (!isAdmin) { showToast("Unauthorized access"); return; }
+            if (!confirm('Are you sure you want to delete this order?')) return;
+            try {
+                await db.collection('orders').doc(orderId).delete();
+                showToast("Order deleted successfully");
+                router('admin');
+            } catch (error) { console.error("Error deleting order:", error); showToast("Failed to delete order"); }
+        }
+
+        // ---------- HELPER FUNCTIONS ----------
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-message").innerText = msg;
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 3000);
+        }
+
+        function formatDate(date) {
+            return new Date(date).toLocaleDateString('en-NG', {
+                year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        // ---------- CART FUNCTIONS ----------
+        function updateCartUI() {
+    const totalItems = cart.reduce((s, i) => s + i.quantity, 0);
+    document.getElementById("cart-count").innerText = totalItems;
+    document.getElementById("cart-count").classList.toggle("opacity-0", totalItems === 0);
+    document.getElementById("mobile-cart-badge").classList.toggle("hidden", totalItems === 0);
+    const cartItemsDiv = document.getElementById("cart-items");
+    const totalPrice = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+    
+    if (cartItemsDiv) {
+        if (cart.length === 0) {
+            cartItemsDiv.innerHTML = `<div class="text-center text-gray-400 mt-20"><i class="fa-solid fa-bag-shopping text-4xl mb-4"></i><p>Your cart is empty</p></div>`;
+        } else {
+            const freeDeliveryEligible = totalPrice > 50000;
+            const remainingForFree = 50000 - totalPrice;
+            
+            cartItemsDiv.innerHTML = `
+                ${freeDeliveryEligible ? `
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-3 mb-4">
+                        <p class="text-green-700 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <strong>Free Delivery!</strong> Your order qualifies for free delivery.
+                        </p>
+                    </div>
+                ` : `
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                        <p class="text-blue-700 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-truck-fast"></i>
+                            Add ₦${remainingForFree.toLocaleString()} more for <strong>FREE delivery</strong>!
+                        </p>
+                        <div class="mt-2 bg-blue-200 rounded-full h-2">
+                            <div class="bg-blue-500 rounded-full h-2" style="width: ${Math.min((totalPrice / 50000) * 100, 100)}%"></div>
+                        </div>
+                    </div>
+                `}
+                ${cart.map((item) =>
+                    `<div class="flex gap-3 md:gap-4 py-4 border-b border-gray-100">
+                        <img src="${item.image}" class="w-16 h-20 md:w-20 md:h-24 object-cover rounded bg-gray-100">
+                        <div class="flex-1">
+                            <h4 class="font-serif font-bold text-brand-navy text-sm mb-1 truncate">${item.name}</h4>
+                            <p class="text-brand-gold font-bold mb-2 text-sm">₦${item.price.toLocaleString()}</p>
+                            ${item.size ? `<p class="text-xs text-gray-500 mb-1">Size: ${item.size}</p>` : ""}
+                            <div class="flex items-center gap-2">
+                                <button onclick="updateQuantity(${item.id}, -1)" class="w-6 h-6 rounded-full border border-gray-300 flex items-center justify-center hover:border-brand-navy">-</button>
+                                <span class="text-sm font-medium w-4 text-center">${item.quantity}</span>
+                                <button onclick="updateQuantity(${item.id}, 1)" class="w-6 h-6 rounded-full border border-gray-300 flex items-center justify-center hover:border-brand-navy">+</button>
+                            </div>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="text-gray-400 hover:text-red-500 self-start p-1"><i class="fa-solid fa-trash"></i></button>
+                    </div>`
+                ).join("")}
+            `;
+        }
+    }
+    document.getElementById("cart-total").innerText = "₦" + totalPrice.toLocaleString();
+}
+
+        function toggleCart() {
+            if (!currentUser) { openAuthModal("login"); showToast("Please login to view cart"); return; }
+            const drawer = document.getElementById("cart-drawer");
+            const panel = document.getElementById("cart-panel");
+            if (drawer.classList.contains("hidden")) {
+                drawer.classList.remove("hidden");
+                setTimeout(() => panel.classList.remove("translate-x-full"), 10);
+                document.body.style.overflow = "hidden";
+            } else {
+                panel.classList.add("translate-x-full");
+                setTimeout(() => drawer.classList.add("hidden"), 300);
+                document.body.style.overflow = "auto";
+            }
+        }
+
+        function addToCartWithSize(productId) {
+            if (!currentUser) { openAuthModal("login"); showToast("Please login to add items to cart"); return; }
+            if (!currentSelectedSize) { showToast("Please select a size"); return; }
+            const product = products.find((p) => p.id === productId);
+            if (!product || !product.inStock) return;
+            const existing = cart.find((i) => i.id === productId && i.size === currentSelectedSize);
+            if (existing) existing.quantity += 1;
+            else cart.push({ ...product, quantity: 1, size: currentSelectedSize });
+            updateCartUI();
+            saveUserData();
+            showToast(`${product.name} (Size: ${currentSelectedSize}) added to cart`);
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter((i) => i.id !== productId);
+            updateCartUI();
+            saveUserData();
+        }
+
+        function updateQuantity(productId, change) {
+            const item = cart.find((i) => i.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) removeFromCart(productId);
+                else { updateCartUI(); saveUserData(); }
+            }
+        }
+
+        // ---------- WISHLIST ----------
+        function toggleWishlistItem(productId, event) {
+            if (event) event.stopPropagation();
+            const idx = wishlist.indexOf(productId);
+            if (idx > -1) wishlist.splice(idx, 1);
+            else wishlist.push(productId);
+            saveUserData();
+            showToast(idx > -1 ? "Removed from wishlist" : "Added to wishlist");
+            if (document.getElementById("app").innerHTML.includes("My Wishlist")) router("wishlist");
+        }
+
+        function updateWishlistUI() {
+            if (document.getElementById("wishlist-count"))
+                document.getElementById("wishlist-count").innerText = wishlist.length;
+        }
+
+        // ---------- CHECKOUT FUNCTIONS ----------
+        function calculateDeliveryFee() {
+    // Calculate the subtotal first
+    const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+    
+    // Check if order qualifies for free delivery (over ₦50,000)
+    if (subtotal > 50000) {
+        checkoutData.deliveryFee = 0;
+        updateDeliveryDisplay();
+        showToast("🎉 Free delivery on orders over ₦50,000!");
+        return 0;
+    }
+    
+    const locationRadios = document.querySelectorAll('input[name="locationType"]');
+    let selectedLocation = "other";
+    for (let r of locationRadios) if (r.checked) { selectedLocation = r.value; break; }
+    const city = document.getElementById("delivery-city")?.value.toLowerCase() || "";
+    const state = document.getElementById("delivery-state")?.value || "";
+    let fee = CONFIG.delivery.standardFee;
+    if (selectedLocation === "abuad" || city.includes("abuad") || city.includes("afe babalola") || state === "Ekiti") {
+        fee = CONFIG.delivery.abuadFee;
+    } else if (selectedLocation === "lagos" || state === "Lagos" || state === "Oyo" || city.includes("lagos") || city.includes("ibadan")) {
+        fee = CONFIG.delivery.lagosIbadanFee;
+    }
+    checkoutData.deliveryFee = fee;
+    updateDeliveryDisplay();
+    return fee;
+}
+
+        function updateDeliveryDisplay() {
+            const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+            const fee = checkoutData.deliveryFee || 0;
+            const total = subtotal + fee;
+            if (document.getElementById("checkout-subtotal")) document.getElementById("checkout-subtotal").innerText = "₦" + subtotal.toLocaleString();
+            if (document.getElementById("checkout-delivery")) document.getElementById("checkout-delivery").innerText = fee === 0 ? "Free" : "₦" + fee.toLocaleString();
+            if (document.getElementById("checkout-total")) document.getElementById("checkout-total").innerText = "₦" + total.toLocaleString();
+            updatePaymentSummary();
+        }
+
+        function updatePaymentSummary() {
+            const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+            const fee = checkoutData.deliveryFee || 0;
+            const total = subtotal + fee;
+            if (document.getElementById("payment-subtotal")) document.getElementById("payment-subtotal").innerText = "₦" + subtotal.toLocaleString();
+            if (document.getElementById("payment-delivery")) document.getElementById("payment-delivery").innerText = fee === 0 ? "Free" : "₦" + fee.toLocaleString();
+            if (document.getElementById("payment-total")) document.getElementById("payment-total").innerText = "₦" + total.toLocaleString();
+            if (document.getElementById("final-amount")) document.getElementById("final-amount").innerText = "₦" + total.toLocaleString();
+        }
+
+        function openCheckoutModal() {
+            if (!currentUser) { openAuthModal("login"); showToast("Please login to checkout"); return; }
+            if (cart.length === 0) { showToast("Your cart is empty"); return; }
+            document.getElementById("checkout-modal").classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+            checkoutData = { customer: null, paymentMethod: null, deliveryFee: 0 };
+            const saved = JSON.parse(localStorage.getItem("moda_customer_details"));
+            if (saved) {
+                setTimeout(() => {
+                    Object.keys(saved).forEach((k) => {
+                        const inp = document.querySelector(`[name="${k}"]`);
+                        if (inp) inp.value = saved[k];
+                    });
+                    calculateDeliveryFee();
+                }, 100);
+            } else calculateDeliveryFee();
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById("checkout-modal").classList.add("hidden");
+            document.body.style.overflow = "auto";
+            goToStep(1);
+        }
+
+        function goToStep(step) {
+            document.querySelectorAll(".checkout-step").forEach((el) => el.classList.add("hidden"));
+            document.getElementById(`checkout-step-${step}`).classList.remove("hidden");
+            for (let i = 1; i <= 3; i++) {
+                const ind = document.getElementById(`step-${i}-indicator`);
+                const line = document.getElementById(`step-line-${i}`);
+                if (i < step) {
+                    ind.classList.add("completed"); ind.classList.remove("active");
+                    ind.innerHTML = '<i class="fa-solid fa-check text-xs"></i>';
+                    if (line) line.classList.add("bg-brand-navy");
+                } else if (i === step) {
+                    ind.classList.add("active"); ind.classList.remove("completed"); ind.innerText = i;
+                    if (line) line.classList.remove("bg-brand-navy");
+                } else {
+                    ind.classList.remove("active", "completed"); ind.innerText = i;
+                    if (line) line.classList.remove("bg-brand-navy");
+                }
+            }
+        }
+
+        function proceedToStep2(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            calculateDeliveryFee();
+            checkoutData.customer = {
+                firstName: fd.get("firstName"), lastName: fd.get("lastName"),
+                email: fd.get("email"), phone: fd.get("phone"),
+                address: fd.get("address"), city: fd.get("city"),
+                state: document.getElementById("delivery-state")?.value || "",
+                locationType: document.querySelector('input[name="locationType"]:checked')?.value || "other",
+                mapLat: document.getElementById("map-lat")?.value || "",
+                mapLng: document.getElementById("map-lng")?.value || "",
+            };
+            if (document.getElementById("save-details").checked)
+                localStorage.setItem("moda_customer_details", JSON.stringify(checkoutData.customer));
+            goToStep(2);
+        }
+
+        function selectPaymentMethod(method) {
+            checkoutData.paymentMethod = method;
+            document.querySelectorAll(".payment-method").forEach((el) => {
+                el.classList.remove("selected");
+                const cf = el.querySelector(".check-fill");
+                if (cf) cf.classList.add("hidden");
+            });
+            const sel = document.getElementById(`method-${method}`);
+            if (sel) {
+                sel.classList.add("selected");
+                const cf = sel.querySelector(".check-fill");
+                if (cf) cf.classList.remove("hidden");
+            }
+        }
+
+        function proceedToStep3() {
+            if (!checkoutData.paymentMethod) { showToast("Please select a payment method"); return; }
+            goToStep(3);
+            renderPaymentForm();
+        }
+
+        function renderPaymentForm() {
+    const container = document.getElementById("payment-form-container");
+    const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+    const deliveryFee = checkoutData.deliveryFee || 0;
+    const total = subtotal + deliveryFee;
+    
+    if (checkoutData.paymentMethod === "paystack") {
+        container.innerHTML = `
+            <div class="space-y-4">
+                <p class="text-sm text-gray-600 text-center mb-4">You will be redirected to Paystack to complete your payment securely.</p>
+                ${deliveryFee === 0 ? `
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                        <p class="text-green-700 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-truck-fast"></i>
+                            <strong>Free Delivery Applied!</strong> Your order qualifies for free delivery.
+                        </p>
+                    </div>
+                ` : ''}
+                <button onclick="processPaystackPayment()" class="w-full bg-brand-navy text-brand-offwhite py-4 rounded-lg font-bold uppercase tracking-widest hover:bg-brand-gold hover:text-brand-navy transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-lock"></i> Pay ₦${total.toLocaleString()} with Paystack
+                </button>
+            </div>
+        `;
+    }
+}
+
+        function processPaystackPayment() {
+            const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+            const deliveryFee = checkoutData.deliveryFee || 0;
+            const total = subtotal + deliveryFee;
+            let handler = PaystackPop.setup({
+                key: CONFIG.paystack.publicKey,
+                email: checkoutData.customer.email,
+                amount: total * 100,
+                currency: "NGN",
+                ref: "MODA_" + Date.now(),
+                metadata: {
+                    custom_fields: [
+                        { display_name: "Customer Name", variable_name: "customer_name", value: `${checkoutData.customer.firstName} ${checkoutData.customer.lastName}` },
+                        { display_name: "Phone", variable_name: "customer_phone", value: checkoutData.customer.phone },
+                    ],
+                },
+                callback: function(response) { completeOrder(response.reference, "paystack"); },
+                onClose: function() { showToast("Payment cancelled"); },
+            });
+            handler.openIframe();
+        }
+
+        // Replace the completeOrder function with this updated version
+
+function completeOrder(reference, gateway) {
+    const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+    const deliveryFee = checkoutData.deliveryFee || 0;
+    const total = subtotal + deliveryFee;
+    
+    const orderData = {
+        orderId: reference,
+        customer: checkoutData.customer,
+        items: cart.map(item => ({ 
+            id: item.id, 
+            name: item.name, 
+            price: item.price, 
+            quantity: item.quantity, 
+            size: item.size || '',
+            image: item.image || ''
+        })),
+        subtotal, 
+        deliveryFee, 
+        total, 
+        paymentMethod: gateway, 
+        status: 'pending',
+        createdAt: new Date().toISOString()
+    };
+    
+    // Save order to Firestore
+    saveOrder(orderData);
+    
+    // Send emails
+    const itemsList = orderData.items.map((item) =>
+        `${item.name} x${item.quantity} ${item.size ? `(Size: ${item.size})` : ""} - ₦${(item.price * item.quantity).toLocaleString()}`
+    ).join("\n");
+    
+    const imageUrls = orderData.items.map((item) => `${window.location.origin}/${item.image}`).join(", ");
+
+    const emailData = {
+        order_id: reference,
+        customer_name: `${orderData.customer.firstName} ${orderData.customer.lastName}`,
+        customer_email: orderData.customer.email,
+        customer_phone: orderData.customer.phone,
+        address: `${orderData.customer.address}, ${orderData.customer.city}, ${orderData.customer.state}`,
+        items: itemsList,
+        subtotal: `₦${subtotal.toLocaleString()}`,
+        delivery_fee: deliveryFee === 0 ? "Free" : `₦${deliveryFee.toLocaleString()}`,
+        total: `₦${total.toLocaleString()}`,
+        payment_method: gateway,
+        order_date: new Date().toLocaleString(),
+        image_links: imageUrls,
+        map_coordinates: orderData.customer.mapLat && orderData.customer.mapLng 
+            ? `https://www.openstreetmap.org/?mlat=${orderData.customer.mapLat}&mlon=${orderData.customer.mapLng}`
+            : "Not provided",
+    };
+
+    // Send emails (no WhatsApp redirect)
+    emailjs.send(CONFIG.emailjs.serviceId, CONFIG.emailjs.ownerTemplateId, emailData)
+        .then(() => console.log("Owner email sent"))
+        .catch((err) => console.error("Owner email error", err));
+
+    emailjs.send(CONFIG.emailjs.serviceId, CONFIG.emailjs.customerTemplateId, emailData)
+        .then(() => console.log("Customer email sent"))
+        .catch((err) => console.error("Customer email error", err));
+
+    // Clear cart
+    cart = [];
+    saveUserData();
+    updateCartUI();
+    
+    // Close checkout modal
+    closeCheckoutModal();
+    
+    // Show success popup
+    showSuccessPopup(reference, total);
+}
+
+// Add this function for the success popup
+function showSuccessPopup(orderReference, orderTotal) {
+    // Create success modal
+    const successHTML = `
+        <div id="success-modal" class="fixed inset-0 z-[80] flex items-center justify-center p-4">
+            <div class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+            <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto relative shadow-2xl animate-slide-up p-8">
+                <!-- Close button -->
+                <button onclick="closeSuccessModal()" class="absolute top-4 right-4 w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200">
+                    <i class="fa-solid fa-xmark text-gray-500"></i>
+                </button>
+                
+                <!-- Success Icon -->
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-check-circle text-5xl text-green-500"></i>
+                    </div>
+                    <h2 class="font-serif text-2xl font-bold text-brand-navy mb-2">Payment Successful!</h2>
+                    <p class="text-gray-600">Your order has been placed successfully</p>
+                </div>
+                
+                <!-- Order Details -->
+                <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-600">Order ID:</span>
+                        <span class="text-sm font-mono font-bold text-brand-navy">${orderReference}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">Total Amount:</span>
+                        <span class="text-sm font-bold text-brand-navy">₦${orderTotal.toLocaleString()}</span>
+                    </div>
+                </div>
+                
+                <!-- Message -->
+                <div class="text-center mb-6">
+                    <p class="text-gray-700 mb-4">
+                        <i class="fa-solid fa-box text-brand-gold mr-2"></i>
+                        You can track your order status on the <strong>My Orders</strong> page.
+                    </p>
+                    <p class="text-sm text-gray-500">
+                        A confirmation email has been sent to your email address.
+                    </p>
+                </div>
+                
+                <!-- Buttons -->
+                <div class="space-y-3">
+                    <button onclick="closeSuccessModal(); router('orders')" 
+                        class="w-full bg-brand-navy text-brand-offwhite py-3 rounded-lg font-bold uppercase tracking-wider hover:bg-brand-gold hover:text-brand-navy transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-box"></i> View My Orders
+                    </button>
+                    <button onclick="closeSuccessModal(); router('home')" 
+                        class="w-full border-2 border-brand-navy text-brand-navy py-3 rounded-lg font-bold uppercase tracking-wider hover:bg-brand-navy hover:text-brand-offwhite transition-all">
+                        Continue Shopping
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Add to body
+    document.body.insertAdjacentHTML('beforeend', successHTML);
+    document.body.style.overflow = 'hidden';
+    
+    // Also show toast
+    showToast("Payment successful! View your order on My Orders page.");
+}
+
+// Add this function to close the success modal
+function closeSuccessModal() {
+    const modal = document.getElementById('success-modal');
+    if (modal) {
+        modal.remove();
+        document.body.style.overflow = 'auto';
+    }
+}
+
+// Update the processPaystackPayment callback
+function processPaystackPayment() {
+    const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+    const deliveryFee = checkoutData.deliveryFee || 0;
+    const total = subtotal + deliveryFee;
+    
+    let handler = PaystackPop.setup({
+        key: CONFIG.paystack.publicKey,
+        email: checkoutData.customer.email,
+        amount: total * 100,
+        currency: "NGN",
+        ref: "MODA_" + Date.now(),
+        metadata: {
+            custom_fields: [
+                { 
+                    display_name: "Customer Name", 
+                    variable_name: "customer_name", 
+                    value: `${checkoutData.customer.firstName} ${checkoutData.customer.lastName}` 
+                },
+                { 
+                    display_name: "Phone", 
+                    variable_name: "customer_phone", 
+                    value: checkoutData.customer.phone 
+                },
+            ],
+        },
+        callback: function(response) {
+            // This runs when payment is successful
+            completeOrder(response.reference, "paystack");
+        },
+        onClose: function() {
+            showToast("Payment cancelled");
+        },
+    });
+    handler.openIframe();
+}
+
+        // ---------- MAP FUNCTIONS ----------
+        function initMap(lat, lng, zoom = 15) {
+            if (map) map.remove();
+            map = L.map("map").setView([lat, lng], zoom);
+            L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors',
+            }).addTo(map);
+            marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+            marker.on("dragend", function(e) {
+                const pos = marker.getLatLng();
+                document.getElementById("map-lat").value = pos.lat;
+                document.getElementById("map-lng").value = pos.lng;
+                fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.lat}&lon=${pos.lng}&zoom=18&addressdetails=1`)
+                    .then((res) => res.json())
+                    .then((data) => {
+                        if (data.display_name) {
+                            const addressInput = document.querySelector('textarea[name="address"]');
+                            if (addressInput && !addressInput.value) addressInput.value = data.display_name;
+                        }
+                    })
+                    .catch((err) => console.log("Geocoding error", err));
+            });
+        }
+
+        function showMapForLocation() {
+            const locationRadios = document.querySelectorAll('input[name="locationType"]');
+            let selected = "other";
+            for (let r of locationRadios) if (r.checked) { selected = r.value; break; }
+            const mapContainer = document.getElementById("map-container");
+            if (selected === "other") { mapContainer.classList.remove("hidden"); initMap(9.0765, 7.3986, 6); } 
+            else if (selected === "abuad") { mapContainer.classList.remove("hidden"); initMap(7.6222, 5.2215, 16); } 
+            else if (selected === "lagos") { mapContainer.classList.remove("hidden"); initMap(6.6018, 3.3515, 12); } 
+            else { mapContainer.classList.add("hidden"); }
+        }
+
+        // ---------- AUTH FUNCTIONS ----------
+        function updateAuthUI() {
+            const mobileAuthSection = document.getElementById("mobile-auth-section");
+            const dropdownContent = document.getElementById("account-dropdown-content");
+            if (currentUser) {
+                let adminLink = '';
+                if (isAdmin) {
+                    adminLink = `<a onclick="router('admin'); toggleAccountDropdown();" class="block px-4 py-3 hover:bg-gray-50 text-sm flex items-center gap-2 cursor-pointer border-t border-gray-100"><i class="fa-solid fa-gauge text-brand-gold"></i> Admin Dashboard</a>`;
+                }
+                const userContent = `<div class="p-4 border-b border-gray-100"><p class="font-bold text-brand-navy">${currentUser.name}</p><p class="text-xs text-gray-500">${currentUser.email}</p>${isAdmin ? '<span class="text-xs bg-brand-gold text-white px-2 py-1 rounded mt-1 inline-block">Admin</span>' : ''}</div><a onclick="router('orders'); toggleAccountDropdown();" class="block px-4 py-3 hover:bg-gray-50 text-sm flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-box text-gray-400"></i> My Orders</a><a onclick="router('wishlist'); toggleAccountDropdown();" class="block px-4 py-3 hover:bg-gray-50 text-sm flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-heart text-gray-400"></i> Wishlist</a><a onclick="router('profile'); toggleAccountDropdown();" class="block px-4 py-3 hover:bg-gray-50 text-sm flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-user text-gray-400"></i> Profile</a>${adminLink}<div class="border-t border-gray-100"><button onclick="logout(); toggleAccountDropdown();" class="w-full text-left px-4 py-3 hover:bg-gray-50 text-sm text-red-600 flex items-center gap-2"><i class="fa-solid fa-sign-out-alt"></i> Logout</button></div>`;
+                dropdownContent.innerHTML = userContent;
+                mobileAuthSection.innerHTML = `<div class="px-3 py-4 border-t border-gray-100"><p class="text-sm font-bold text-brand-navy mb-1">Hello, ${currentUser.name} ${isAdmin ? '👑' : ''}</p><p class="text-xs text-gray-500 mb-3">${currentUser.email}</p>${isAdmin ? '<button onclick="router(\'admin\')" class="w-full bg-brand-gold text-white py-2 rounded text-sm font-bold mb-2">Admin Dashboard</button>' : ''}<button onclick="logout()" class="w-full bg-brand-navy text-brand-offwhite py-2 rounded text-sm font-bold">Logout</button></div>`;
+            } else {
+                dropdownContent.innerHTML = `<div class="p-4"><p class="text-sm text-gray-600 mb-3">Welcome to Moda Wrld</p><button onclick="openAuthModal('login'); toggleAccountDropdown();" class="w-full bg-brand-navy text-brand-offwhite py-2 rounded text-sm font-bold mb-2">Login</button><button onclick="openAuthModal('register'); toggleAccountDropdown();" class="w-full border border-brand-navy text-brand-navy py-2 rounded text-sm font-bold">Register</button></div>`;
+                mobileAuthSection.innerHTML = `<div class="px-3 py-4 space-y-2"><button onclick="openAuthModal('login')" class="w-full bg-brand-navy text-brand-offwhite py-3 rounded text-sm font-bold">Login</button><button onclick="openAuthModal('register')" class="w-full border border-brand-navy text-brand-navy py-3 rounded text-sm font-bold">Create Account</button></div>`;
+            }
+        }
+
+        function toggleAccountDropdown(e) { if (e) e.stopPropagation(); const d = document.getElementById("account-dropdown"); d.classList.toggle("hidden"); d.classList.toggle("active"); }
+        document.addEventListener("click", (e) => { const d = document.getElementById("account-dropdown"); const btn = document.getElementById("account-btn"); if (d && !d.contains(e.target) && !btn.contains(e.target)) d.classList.add("hidden"); });
+
+        function openAuthModal(type) {
+            const modal = document.getElementById("auth-modal");
+            const content = document.getElementById("auth-content");
+            if (type === "login") {
+                content.innerHTML = `<div class="text-center mb-6"><h2 class="font-serif text-2xl font-bold text-brand-navy mb-2">Welcome Back</h2><p class="text-sm text-gray-500">Sign in to access your account</p></div><form onsubmit="handleLogin(event)" class="space-y-4"><div><label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Email</label><input type="email" name="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg"></div><div><label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Password</label><div class="password-input-container"><input type="password" name="password" id="login-password" required class="w-full px-4 py-3 border border-gray-300 rounded-lg pr-10"><button type="button" onclick="togglePasswordVisibility('login-password','toggle-login-password')" id="toggle-login-password" class="password-toggle"><i class="fa-regular fa-eye"></i></button></div></div><button type="submit" class="w-full bg-brand-navy text-brand-offwhite py-3 rounded-lg font-bold uppercase tracking-widest hover:bg-brand-gold hover:text-brand-navy transition-all">Sign In</button></form><div class="text-center mt-4"><button onclick="openForgotModal()" class="text-sm text-brand-gold font-bold hover:underline">Forgot Password?</button></div><p class="text-center mt-4 text-sm text-gray-600">Don't have an account? <button onclick="openAuthModal('register')" class="text-brand-navy font-bold hover:underline">Register</button></p>`;
+            } else {
+                content.innerHTML = `<div class="text-center mb-6"><h2 class="font-serif text-2xl font-bold text-brand-navy mb-2">Create Account</h2><p class="text-sm text-gray-500">Join the Moda Wrld family</p></div><form onsubmit="handleRegister(event)" class="space-y-4"><div><label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Full Name</label><input type="text" name="name" required class="w-full px-4 py-3 border border-gray-300 rounded-lg"></div><div><label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Email</label><input type="email" name="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg"></div><div><label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Phone</label><input type="tel" name="phone" required class="w-full px-4 py-3 border border-gray-300 rounded-lg"></div><div><label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Password</label><div class="password-input-container"><input type="password" name="password" id="register-password" required minlength="6" class="w-full px-4 py-3 border border-gray-300 rounded-lg pr-10"><button type="button" onclick="togglePasswordVisibility('register-password','toggle-register-password')" id="toggle-register-password" class="password-toggle"><i class="fa-regular fa-eye"></i></button></div></div><div><label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Confirm Password</label><div class="password-input-container"><input type="password" name="confirmPassword" id="register-confirm-password" required minlength="6" class="w-full px-4 py-3 border border-gray-300 rounded-lg pr-10"><button type="button" onclick="togglePasswordVisibility('register-confirm-password','toggle-register-confirm-password')" id="toggle-register-confirm-password" class="password-toggle"><i class="fa-regular fa-eye"></i></button></div></div><button type="submit" class="w-full bg-brand-navy text-brand-offwhite py-3 rounded-lg font-bold uppercase tracking-widest hover:bg-brand-gold hover:text-brand-navy transition-all">Create Account</button></form><p class="text-center mt-4 text-sm text-gray-600">Already have an account? <button onclick="openAuthModal('login')" class="text-brand-navy font-bold hover:underline">Sign In</button></p>`;
+            }
+            modal.classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeAuthModal() { document.getElementById("auth-modal").classList.add("hidden"); document.body.style.overflow = "auto"; }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            try {
+                await auth.signInWithEmailAndPassword(fd.get("email"), fd.get("password"));
+                closeAuthModal();
+                showToast("Welcome back!");
+            } catch (error) {
+                console.error("Login error:", error);
+                let message = "Invalid email or password";
+                if (error.code === 'auth/user-not-found') message = "No account found with this email";
+                else if (error.code === 'auth/wrong-password') message = "Incorrect password";
+                showToast(message);
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            if (fd.get("password") !== fd.get("confirmPassword")) { showToast("Passwords do not match"); return; }
+            try {
+                const userCredential = await auth.createUserWithEmailAndPassword(fd.get("email"), fd.get("password"));
+                await userCredential.user.updateProfile({ displayName: fd.get("name") });
+                await db.collection('users').doc(userCredential.user.uid).set({
+                    name: fd.get("name"), email: fd.get("email"), phone: fd.get("phone"),
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(), cart: [], wishlist: []
+                });
+                showToast("Account created successfully!");
+                closeAuthModal();
+            } catch (error) {
+                console.error("Registration error:", error);
+                let message = "Registration failed";
+                if (error.code === 'auth/email-already-in-use') message = "Email already registered";
+                else if (error.code === 'auth/weak-password') message = "Password should be at least 6 characters";
+                showToast(message);
+            }
+        }
+
+        async function logout() {
+            try { if (currentUser?.id) await saveUserData(); await auth.signOut(); cart = []; wishlist = [];
+                updateAuthUI(); showToast("Logged out successfully"); router("home"); } 
+            catch (error) { console.error("Logout error:", error); showToast("Logout failed"); }
+        }
+
+        function togglePasswordVisibility(inputId, btnId) {
+            const inp = document.getElementById(inputId);
+            const icon = document.getElementById(btnId).querySelector("i");
+            if (inp.type === "password") { inp.type = "text"; icon.classList.remove("fa-eye"); icon.classList.add("fa-eye-slash"); } 
+            else { inp.type = "password"; icon.classList.remove("fa-eye-slash"); icon.classList.add("fa-eye"); }
+        }
+
+        function openForgotModal() {
+            const modal = document.getElementById("forgot-modal");
+            document.getElementById("forgot-content").innerHTML = `<div class="text-center mb-6"><h2 class="font-serif text-2xl font-bold text-brand-navy mb-2">Reset Password</h2><p class="text-sm text-gray-500">Enter your email to receive a reset link</p></div><form onsubmit="handleForgotRequest(event)" class="space-y-4"><div><label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Email</label><input type="email" name="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg"></div><button type="submit" class="w-full bg-brand-navy text-brand-offwhite py-3 rounded-lg font-bold uppercase tracking-widest hover:bg-brand-gold hover:text-brand-navy transition-all">Send Reset Link</button></form><p class="text-center mt-4 text-sm"><button onclick="closeForgotModal(); openAuthModal('login')" class="text-brand-navy font-bold hover:underline">Back to Login</button></p>`;
+            modal.classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeForgotModal() { document.getElementById("forgot-modal").classList.add("hidden"); document.body.style.overflow = "auto"; }
+
+        async function handleForgotRequest(e) {
+            e.preventDefault();
+            const email = e.target.email.value;
+            try {
+                await auth.sendPasswordResetEmail(email);
+                document.getElementById("forgot-content").innerHTML = `<div class="text-center mb-6"><div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center text-green-600 mx-auto mb-4"><i class="fa-solid fa-envelope-open-text text-2xl"></i></div><h2 class="font-serif text-2xl font-bold text-brand-navy mb-2">Reset Link Sent</h2><p class="text-sm text-gray-600 mb-4">Check your email for password reset instructions.</p></div><button onclick="closeForgotModal(); openAuthModal('login')" class="w-full bg-brand-navy text-brand-offwhite py-3 rounded-lg font-bold uppercase tracking-widest">Back to Login</button>`;
+            } catch (error) { console.error("Password reset error:", error); showToast("Email not found"); }
+        }
+
+        function toggleAccountMenu() { if (window.innerWidth < 768) { if (currentUser) openAccountMobile(); else openAuthModal("login"); } else toggleAccountDropdown(); }
+        function toggleMobileMenu() { document.getElementById("mobile-menu").classList.toggle("hidden"); }
+
+        function openAccountMobile() {
+            const app = document.getElementById("app");
+            app.innerHTML = `<div class="px-4 py-6 animate-fade-in"><div class="flex items-center gap-4 mb-8"><div class="w-16 h-16 bg-brand-navy rounded-full flex items-center justify-center text-brand-offwhite text-2xl font-bold">${currentUser.name.charAt(0).toUpperCase()}</div><div><h2 class="font-serif text-xl font-bold text-brand-navy">${currentUser.name}</h2><p class="text-sm text-gray-500">${currentUser.email}</p></div></div><div class="space-y-4"><div class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden"><a onclick="router('orders')" class="flex items-center justify-between p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer"><div class="flex items-center gap-3"><i class="fa-solid fa-box text-brand-navy"></i><span class="font-medium">My Orders</span></div><i class="fa-solid fa-chevron-right text-gray-400 text-sm"></i></a><a onclick="router('wishlist')" class="flex items-center justify-between p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer"><div class="flex items-center gap-3"><i class="fa-solid fa-heart text-brand-navy"></i><span class="font-medium">Wishlist</span></div><i class="fa-solid fa-chevron-right text-gray-400 text-sm"></i></a><a onclick="router('profile')" class="flex items-center justify-between p-4 hover:bg-gray-50 cursor-pointer"><div class="flex items-center gap-3"><i class="fa-solid fa-user text-brand-navy"></i><span class="font-medium">Edit Profile</span></div><i class="fa-solid fa-chevron-right text-gray-400 text-sm"></i></a>${isAdmin ? `<a onclick="router('admin')" class="flex items-center justify-between p-4 hover:bg-gray-50 cursor-pointer"><div class="flex items-center gap-3"><i class="fa-solid fa-gauge text-brand-gold"></i><span class="font-medium">Admin Dashboard</span></div><i class="fa-solid fa-chevron-right text-gray-400 text-sm"></i></a>` : ''}</div><button onclick="logout()" class="w-full bg-red-50 text-red-600 py-4 rounded-lg font-bold border border-red-200 hover:bg-red-100 transition-colors">Logout</button></div></div>`;
+            window.scrollTo(0, 0);
+        }
+
+        // ---------- ROUTING ----------
+        function router(view) {
+            const app = document.getElementById("app");
+            window.scrollTo(0, 0);
+            document.querySelectorAll("#bottom-nav button").forEach((btn) => { btn.classList.remove("text-brand-navy"); btn.classList.add("text-gray-400"); });
+            if (view === "home") { app.innerHTML = renderHome(); document.getElementById("nav-home")?.classList.add("text-brand-navy"); } 
+            else if (view === "shop") { app.innerHTML = renderShop(); document.getElementById("nav-shop")?.classList.add("text-brand-navy"); } 
+            else if (view === "about") app.innerHTML = renderAbout();
+            else if (view === "contact") app.innerHTML = renderContact();
+            else if (view === "profile") app.innerHTML = renderProfile();
+            else if (view === "orders") renderUserOrders();
+            else if (view === "wishlist") app.innerHTML = renderWishlist();
+            else if (view === "admin") renderAdminDashboard();
+        }
+
+        function renderProductCard(p) {
+            const isSoldOut = !p.inStock;
+            const isWishlisted = wishlist.includes(p.id);
+            const discountPercent = p.originalPrice ? Math.round((1 - p.price / p.originalPrice) * 100) : 0;
+            const badgeClass = p.badge === "Sold Out" ? "bg-gray-800 text-white" : "bg-brand-gold text-brand-offwhite";
+            return `<div class="group luxury-card bg-white rounded-lg overflow-hidden border border-gray-100 relative shadow-sm">${p.badge ? `<div class="absolute top-2 left-2 z-10 ${badgeClass} px-2 py-1 text-[10px] md:text-xs font-bold uppercase tracking-wider rounded">${p.badge}</div>` : ""}<button onclick="toggleWishlistItem(${p.id}, event)" class="absolute top-2 right-2 z-10 w-8 h-8 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-md transition-colors ${isWishlisted ? "text-red-500" : "text-gray-400 hover:text-red-500"}"><i class="${isWishlisted ? "fa-solid" : "fa-regular"} fa-heart"></i></button><div class="relative overflow-hidden aspect-[3/4] bg-gray-100 cursor-pointer" onclick="openProductModal(${p.id})"><img src="${p.image}" class="w-full h-full object-cover transition-transform duration-700 ${isSoldOut ? "grayscale opacity-70" : ""}"></div><div class="p-3 md:p-4"><p class="text-[10px] md:text-xs text-gray-400 uppercase tracking-widest mb-1">${p.category}</p><h3 class="font-serif text-sm md:text-base font-bold text-brand-navy mb-1 line-clamp-1 group-hover:text-brand-gold transition-colors cursor-pointer" onclick="openProductModal(${p.id})">${p.name}</h3><div class="flex items-center gap-2 mb-1"><span class="text-brand-navy font-bold text-sm md:text-base">₦${p.price.toLocaleString()}</span>${p.originalPrice ? `<span class="text-xs text-gray-400 line-through">₦${p.originalPrice.toLocaleString()}</span><span class="text-[10px] bg-red-500 text-white px-1 rounded">-${discountPercent}%</span>` : ""}</div>${!isSoldOut ? `<button onclick="openProductModal(${p.id})" class="w-full mt-3 bg-brand-navy text-brand-offwhite py-2 rounded text-xs font-bold uppercase tracking-wider hover:bg-brand-gold hover:text-brand-navy transition-colors">Select Size & Add to Cart</button>` : `<a href="https://wa.me/${CONFIG.whatsapp.number}?text=Hi%20Moda%20Wrld,%20is%20${encodeURIComponent(p.name)}%20available?" target="_blank" class="w-full mt-3 bg-brand-whatsapp text-white py-2 rounded text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"><i class="fa-brands fa-whatsapp"></i> Check Availability</a>`}</div></div>`;
+        }
+
+        function openProductModal(productId) {
+            const product = products.find((p) => p.id === productId);
+            if (!product) return;
+            const modal = document.getElementById("product-modal");
+            const content = document.getElementById("modal-content");
+            const isSoldOut = !product.inStock;
+            const isWishlisted = wishlist.includes(productId);
+            const discountPercent = product.originalPrice ? Math.round((1 - product.price / product.originalPrice) * 100) : 0;
+            content.innerHTML = `<div class="h-64 md:h-auto bg-gray-100 md:aspect-square"><img src="${product.image}" class="w-full h-full object-cover"></div><div class="p-4 md:p-8 lg:p-12 flex flex-col justify-center"><div class="flex justify-between items-start mb-2"><p class="text-brand-gold uppercase tracking-widest text-xs font-bold">${product.category}</p><button onclick="toggleWishlistItem(${product.id}); closeProductModal(); openProductModal(${product.id})" class="text-2xl ${isWishlisted ? "text-red-500" : "text-gray-300"}"><i class="${isWishlisted ? "fa-solid" : "fa-regular"} fa-heart"></i></button></div><h2 class="font-serif text-2xl md:text-3xl lg:text-4xl font-bold text-brand-navy mb-2 md:mb-4">${product.name}</h2><div class="flex items-center gap-2 mb-4"><p class="text-xl md:text-2xl font-bold text-brand-navy">₦${product.price.toLocaleString()}</p>${product.originalPrice ? `<p class="text-sm text-gray-400 line-through">₦${product.originalPrice.toLocaleString()}</p><span class="discount-badge">-${discountPercent}% OFF</span>` : ""}</div><p class="text-gray-600 mb-6 md:mb-8 leading-relaxed text-sm md:text-base">${product.description}</p><div class="space-y-3 md:space-y-4">${isSoldOut ? `<div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center gap-2 text-sm"><i class="fa-solid fa-circle-exclamation"></i><span class="font-bold">Out of Stock</span></div><a href="https://wa.me/${CONFIG.whatsapp.number}?text=Hi%20Moda%20Wrld,%20is%20${encodeURIComponent(product.name)}%20available?" target="_blank" class="w-full bg-brand-whatsapp text-white font-bold py-3 uppercase tracking-widest rounded-lg flex items-center justify-center gap-2 hover:scale-105 transition-transform text-sm"><i class="fa-brands fa-whatsapp"></i> Check Availability</a>` : `<div class="mb-4"><label class="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wider">Select Size</label><div class="flex flex-wrap gap-2">${product.sizes.map((size) => `<button type="button" onclick="selectSize(this,'${size}')" class="size-option px-4 py-2 border border-gray-300 rounded text-sm font-medium hover:border-brand-gold hover:text-brand-gold">${size}</button>`).join("")}</div><input type="hidden" id="selected-size"></div><button onclick="addToCartWithSize(${product.id}); closeProductModal()" class="w-full bg-brand-navy text-brand-offwhite font-bold py-3 md:py-4 uppercase tracking-widest hover:bg-brand-gold hover:text-brand-navy transition-all duration-300 shadow-lg rounded-lg">Add to Cart</button>`}</div></div>`;
+            modal.classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeProductModal() { document.getElementById("product-modal").classList.add("hidden"); document.body.style.overflow = "auto"; }
+
+        function selectSize(btn, size) {
+            document.querySelectorAll(".size-option").forEach((opt) => opt.classList.remove("bg-brand-gold", "text-brand-offwhite", "border-brand-gold"));
+            btn.classList.add("bg-brand-gold", "text-brand-offwhite", "border-brand-gold");
+            currentSelectedSize = size;
+            document.getElementById("selected-size").value = size;
+        }
+
+        function filterCategory(cat) { currentCategory = cat; router("shop"); }
+
+        // ---------- RENDER PAGES ----------
+        function renderHome() {
+            return `<section class="relative h-[80vh] md:h-screen flex items-center justify-center overflow-hidden"><video autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover"><source src="modavidnew.mp4" type="video/mp4"></video><div class="relative z-10 text-center text-white px-4"><div class="flex flex-col sm:flex-row gap-3 justify-center"><button onclick="filterCategory('all')" class="bg-brand-gold text-brand-offwhite px-6 md:px-8 py-3 md:py-4 font-bold uppercase tracking-widest hover:bg-white hover:text-brand-navy transition-all">Shop Collection</button></div></div></section><section class="py-12 md:py-20 px-4 max-w-7xl mx-auto"><div class="text-center mb-8 md:mb-16"><h2 class="font-serif text-2xl md:text-4xl font-bold text-brand-navy mb-4">The Collection</h2><div class="w-16 md:w-24 h-1 bg-brand-gold mx-auto"></div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 max-w-4xl mx-auto">${["LH4H", "Vengeance Arc.26"].map((cat, idx) => `<div onclick="filterCategory('${cat}')" class="group relative h-64 md:h-96 overflow-hidden cursor-pointer luxury-card rounded-lg shadow-xl"><img src="${idx === 0 ? "LH4H-IMG.jpeg" : "V.arc-img.jpeg"}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"><div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div><div class="absolute inset-0 flex items-center justify-center"><h3 class="text-white font-serif text-2xl md:text-3xl font-bold border-2 border-white px-6 py-2 md:px-8 md:py-3 group-hover:bg-red-500 group-hover:text-white group-hover:border-red-500 transition-all">${cat}</h3></div><div class="absolute bottom-0 left-0 right-0 p-6 text-white text-center transform translate-y-full group-hover:translate-y-0 transition-transform"><p class="text-sm md:text-base font-light">Explore ${cat}</p></div></div>`).join("")}</div></section><section class="bg-white py-12 md:py-20"><div class="max-w-7xl mx-auto px-4"><div class="flex justify-between items-end mb-6 md:mb-12"><div><h2 class="font-serif text-2xl md:text-4xl font-bold text-brand-navy mb-1 md:mb-2">Latest Drops</h2><p class="text-xs md:text-base text-gray-500">Handpicked essentials from this season.</p></div><button onclick="filterCategory('all')" class="text-brand-navy font-bold border-b-2 border-brand-gold hover:text-brand-gold transition-colors text-xs md:text-sm">View All</button></div><div class="product-grid">${products.slice(0, 4).map((p) => renderProductCard(p)).join("")}</div></div></section><section class="py-12 bg-brand-offwhite border-t border-gray-200"><div class="max-w-7xl mx-auto px-4"><div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center"><div class="p-6"><div class="w-16 h-16 mx-auto mb-4 bg-brand-gold/10 rounded-full flex items-center justify-center"><i class="fa-solid fa-truck-fast text-2xl text-brand-gold"></i></div><h3 class="font-serif text-lg font-bold text-brand-navy mb-2">Fast Delivery</h3><p class="text-sm text-gray-600">3-5 business days within Nigeria.</p></div><div class="p-6"><div class="w-16 h-16 mx-auto mb-4 bg-brand-gold/10 rounded-full flex items-center justify-center"><i class="fa-solid fa-shield-halved text-2xl text-brand-gold"></i></div><h3 class="font-serif text-lg font-bold text-brand-navy mb-2">Secure Payment</h3><p class="text-sm text-gray-600">100% secure checkout with Paystack.</p></div><div class="p-6"><div class="w-16 h-16 mx-auto mb-4 bg-brand-gold/10 rounded-full flex items-center justify-center"><i class="fa-solid fa-medal text-2xl text-brand-gold"></i></div><h3 class="font-serif text-lg font-bold text-brand-navy mb-2">Premium Quality</h3><p class="text-sm text-gray-600">Crafted with premium materials.</p></div></div></div></section>`;
+        }
+
+        function renderShop() {
+            const filtered = currentCategory === "all" ? products : products.filter((p) => p.category === currentCategory);
+            return `<section class="relative text-white py-12 md:py-20 mb-6 md:mb-12 bg-cover bg-center md:bg-fixed" style="background-image: url('banner2.jpeg');"><div class="max-w-7xl mx-auto px-4 text-center"><h1 class="font-serif text-3xl md:text-5xl font-bold mb-4 capitalize">${currentCategory === "all" ? "All Products" : currentCategory}</h1><div class="flex md:justify-center gap-2 md:gap-4 overflow-x-auto no-scrollbar pb-2 md:pb-0 text-xs md:text-sm uppercase tracking-wider text-gray-300 mt-6"><button onclick="filterCategory('LH4H')" class="whitespace-nowrap px-4 py-2 rounded-full border ${currentCategory === "LH4H" ? "border-brand-gold text-brand-gold" : "border-white/30 hover:border-white"} transition-colors">LH4H</button><button onclick="filterCategory('Vengeance Arc.26')" class="whitespace-nowrap px-4 py-2 rounded-full border ${currentCategory === "Vengeance Arc.26" ? "border-brand-gold text-brand-gold" : "border-white/30 hover:border-white"} transition-colors">Vengeance Arc.26</button></div></div></section><section class="max-w-7xl mx-auto px-2 md:px-4 pb-20"><div class="product-grid">${filtered.map((p) => renderProductCard(p)).join("")}</div>${filtered.length === 0 ? '<div class="text-center py-20 text-gray-500">No products found.</div>' : ""}</section>`;
+        }
+
+        function renderAbout() {
+            return `<section class="pt-6 md:pt-10 pb-12 md:pb-20"><div class="max-w-4xl mx-auto px-4"><div class="text-center mb-8 md:mb-16"><h1 class="font-serif text-3xl md:text-5xl font-bold text-brand-navy mb-4">Our Story</h1><div class="w-16 md:w-24 h-1 bg-brand-gold mx-auto"></div></div><div class="prose prose-sm md:prose-lg mx-auto text-gray-600 font-light leading-relaxed"><p class="mb-4 md:mb-6 text-lg md:text-xl">Moda Wrld was born from a simple yet powerful idea: luxury should not be quiet. It should be loud, proud, and unapologetically swag.</p><div class="my-8 md:my-12"><video class="w-full h-64 md:h-96 object-cover rounded-lg" autoplay muted loop playsinline><source src="vid-story.mp4" type="video/mp4"></video></div><p class="mb-4 md:mb-6">Founded in 2024, we set out to bridge the gap between high-end fashion and street culture.</p></div></div></section>`;
+        }
+
+        function renderContact() {
+            return `<section class="pt-6 md:pt-10 pb-12 md:pb-20 min-h-screen"><div class="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-8 md:gap-12"><div><h1 class="font-serif text-3xl md:text-5xl font-bold text-brand-navy mb-4 md:mb-6">Get in Touch</h1><p class="text-gray-600 mb-6 md:mb-8 text-base md:text-lg">Have questions? Reach out via WhatsApp for instant support.</p><div class="space-y-4 md:space-y-6"><a href="https://wa.me/${CONFIG.whatsapp.number}" target="_blank" class="flex items-start gap-3 md:gap-4 p-4 bg-green-50 rounded-lg border border-green-200 hover:bg-green-100 transition-colors"><div class="w-10 h-10 md:w-12 md:h-12 bg-brand-whatsapp rounded-full flex items-center justify-center text-white flex-shrink-0"><i class="fa-brands fa-whatsapp text-xl"></i></div><div><h3 class="font-bold text-brand-navy text-sm md:text-base">WhatsApp</h3><p class="text-gray-600 text-xs md:text-sm">+234 907 885 9896</p><p class="text-brand-whatsapp text-xs font-bold mt-1">Usually replies in 10 minutes</p></div></a></div></div><div class="bg-white p-4 md:p-8 rounded-lg shadow-xl border border-gray-100"><form onsubmit="handleContactSubmit(event)" class="space-y-4 md:space-y-6"><div><label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Name</label><input type="text" required class="w-full px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg"></div><div><label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Email</label><input type="email" required class="w-full px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg"></div><div><label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Message</label><textarea rows="4" required class="w-full px-3 md:px-4 py-2 md:py-3 border border-gray-300 rounded-lg"></textarea></div><button type="submit" class="w-full bg-brand-navy text-brand-offwhite font-bold py-3 md:py-4 uppercase tracking-widest hover:bg-brand-gold hover:text-brand-navy transition-all rounded-lg">Send Message</button></form><div class="mt-6 pt-6 border-t border-gray-100 text-center"><p class="text-sm text-gray-500 mb-3">Or chat with us directly</p><a href="https://wa.me/${CONFIG.whatsapp.number}?text=Hi%20Moda%20Wrld,%20I%20have%20a%20question" target="_blank" class="inline-flex items-center gap-2 bg-brand-whatsapp text-white px-6 py-3 rounded-lg font-bold text-sm hover:scale-105 transition-transform"><i class="fa-brands fa-whatsapp text-lg"></i> Open WhatsApp Chat</a></div></div></div></section>`;
+        }
+
+        function renderProfile() {
+            if (!currentUser) { openAuthModal("login"); return ""; }
+            return `<div class="px-4 py-6 md:py-10 max-w-2xl mx-auto animate-fade-in"><h1 class="font-serif text-2xl md:text-4xl font-bold text-brand-navy mb-6 md:mb-8">Edit Profile</h1><div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4 md:p-8"><form onsubmit="updateProfile(event)" class="space-y-4 md:space-y-6"><div><label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Full Name</label><input type="text" name="name" value="${currentUser.name}" required class="w-full px-4 py-3 border border-gray-300 rounded-lg"></div><div><label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Email</label><input type="email" value="${currentUser.email}" disabled class="w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 text-gray-500"></div><div><label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Phone</label><input type="tel" name="phone" value="${currentUser.phone || ""}" class="w-full px-4 py-3 border border-gray-300 rounded-lg"></div><button type="submit" class="w-full bg-brand-navy text-brand-offwhite py-3 rounded-lg font-bold uppercase tracking-widest hover:bg-brand-gold hover:text-brand-navy transition-all">Save Changes</button></form></div></div>`;
+        }
+
+        async function updateProfile(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            currentUser.name = fd.get("name");
+            currentUser.phone = fd.get("phone");
+            if (auth.currentUser) { await auth.currentUser.updateProfile({ displayName: currentUser.name }); }
+            localStorage.setItem("moda_user", JSON.stringify(currentUser));
+            await saveUserData();
+            updateAuthUI();
+            showToast("Profile updated successfully");
+        }
+
+        function renderWishlist() {
+            const wishlisted = products.filter((p) => wishlist.includes(p.id));
+            return `<div class="px-4 py-6 md:py-10 max-w-7xl mx-auto animate-fade-in"><h1 class="font-serif text-2xl md:text-4xl font-bold text-brand-navy mb-6 md:mb-8">My Wishlist</h1>${wishlisted.length === 0 ? `<div class="text-center py-12 md:py-20 bg-white rounded-lg border border-gray-100"><i class="fa-regular fa-heart text-4xl md:text-6xl text-gray-300 mb-4"></i><p class="text-gray-500 mb-4">Your wishlist is empty</p><button onclick="filterCategory('all')" class="bg-brand-navy text-brand-offwhite px-6 py-2 rounded-lg font-bold text-sm hover:bg-brand-gold hover:text-brand-navy">Explore Products</button></div>` : `<div class="product-grid">${wishlisted.map((p) => renderProductCard(p)).join("")}</div>`}</div>`;
+        }
+
+       async function renderUserOrders() {
+    if (!currentUser) { 
+        openAuthModal("login"); 
+        return; 
+    }
+    
+    const app = document.getElementById("app");
+    
+    // Show loading state
+    app.innerHTML = `
+        <div class="px-4 py-6 md:py-10 max-w-4xl mx-auto animate-fade-in">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+                <div>
+                    <h1 class="font-serif text-2xl md:text-4xl font-bold text-brand-navy">My Orders</h1>
+                    <p class="text-sm text-gray-500 mt-1">Track and manage your orders</p>
+                </div>
+                <button onclick="router('home')" class="mt-4 md:mt-0 text-sm text-brand-navy font-bold hover:text-brand-gold transition-colors">
+                    <i class="fa-solid fa-arrow-left mr-2"></i>Continue Shopping
+                </button>
+            </div>
+            <div id="user-orders-container" class="space-y-4">
+                <div class="text-center py-12">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-navy mx-auto"></div>
+                    <p class="text-gray-500 mt-4">Loading your orders...</p>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    try {
+        const orders = await getUserOrders();
+        const container = document.getElementById("user-orders-container");
+        
+        if (!container) return;
+        
+        if (orders.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-16 bg-white rounded-2xl border border-gray-100 shadow-sm">
+                    <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fa-solid fa-box-open text-3xl text-gray-400"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-brand-navy mb-2">No Orders Yet</h3>
+                    <p class="text-gray-500 mb-8 max-w-md mx-auto">You haven't placed any orders yet. Start shopping to see your orders here!</p>
+                    <button onclick="filterCategory('all')" 
+                        class="inline-flex items-center gap-2 bg-brand-navy text-brand-offwhite px-8 py-3 rounded-lg font-bold text-sm hover:bg-brand-gold hover:text-brand-navy transition-all">
+                        <i class="fa-solid fa-shop"></i> Browse Products
+                    </button>
+                </div>
+            `;
+        } else {
+            container.innerHTML = orders.map(order => renderOrderCard(order)).join('');
+            
+            // Add help section
+            container.innerHTML += `
+                <div class="mt-8 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-6">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-circle-info text-blue-600"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-blue-900 mb-2">Need Help?</h4>
+                            <p class="text-sm text-blue-800 mb-3">If you have any questions about your orders, our support team is here to help.</p>
+                            <a href="https://wa.me/${CONFIG.whatsapp.number}?text=Hi%20Moda%20Wrld,%20I%20have%20a%20question%20about%20my%20order" 
+                                target="_blank" 
+                                class="inline-flex items-center gap-2 bg-brand-whatsapp text-white px-4 py-2 rounded-lg font-bold text-sm hover:scale-105 transition-transform">
+                                <i class="fa-brands fa-whatsapp"></i> Contact Support
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error("Error loading orders:", error);
+        const container = document.getElementById("user-orders-container");
+        if (container) {
+            container.innerHTML = `
+                <div class="text-center py-16 bg-white rounded-2xl border border-gray-100 shadow-sm">
+                    <div class="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fa-solid fa-triangle-exclamation text-3xl text-red-400"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-brand-navy mb-2">Unable to Load Orders</h3>
+                    <p class="text-gray-500 mb-6">There was an error loading your orders. Please try again.</p>
+                    <button onclick="renderUserOrders()" 
+                        class="inline-flex items-center gap-2 bg-brand-navy text-brand-offwhite px-8 py-3 rounded-lg font-bold text-sm hover:bg-brand-gold hover:text-brand-navy transition-all">
+                        <i class="fa-solid fa-rotate"></i> Try Again
+                    </button>
+                </div>
+            `;
+        }
+    }
+}
+
+// Add this function to render individual order cards
+function renderOrderCard(order) {
+    const statusIcons = {
+        'pending': 'fa-clock',
+        'processing': 'fa-spinner fa-spin',
+        'confirmed': 'fa-check',
+        'shipped': 'fa-truck-fast',
+        'delivered': 'fa-check-circle',
+        'cancelled': 'fa-times-circle'
+    };
+    
+    const statusColors = {
+        'pending': 'status-pending',
+        'processing': 'status-processing',
+        'confirmed': 'status-confirmed',
+        'shipped': 'status-shipped',
+        'delivered': 'status-delivered',
+        'cancelled': 'status-cancelled'
+    };
+    
+    return `
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 order-card hover:shadow-md transition-shadow">
+            <!-- Order Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 pb-4 border-b border-gray-100">
+                <div>
+                    <h3 class="font-bold text-brand-navy text-lg">Order #${order.orderId}</h3>
+                    <p class="text-sm text-gray-500">${formatDate(order.createdAt)}</p>
+                </div>
+                <span class="status-badge ${statusColors[order.status] || 'status-pending'} inline-flex items-center gap-2 mt-2 md:mt-0">
+                    <i class="fa-solid ${statusIcons[order.status] || 'fa-clock'} text-xs"></i>
+                    ${order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                </span>
+            </div>
+            
+            <!-- Delivery Address -->
+            <div class="mb-4 pb-4 border-b border-gray-100">
+                <p class="text-sm text-gray-600">
+                    <i class="fa-solid fa-location-dot text-brand-gold mr-2"></i>
+                    ${order.customer?.address || 'Address not available'}, ${order.customer?.city || ''}, ${order.customer?.state || ''}
+                </p>
+            </div>
+            
+            <!-- Order Items -->
+            <div class="mb-4">
+                <h4 class="font-bold text-sm text-gray-700 mb-3">Items (${order.items.length})</h4>
+                <div class="space-y-2">
+                    ${order.items.map(item => `
+                        <div class="flex justify-between items-center text-sm bg-gray-50 rounded-lg p-3">
+                            <div class="flex-1">
+                                <span class="font-medium text-brand-navy">${item.name}</span>
+                                <span class="text-gray-500 ml-2">x${item.quantity}</span>
+                                ${item.size ? `<span class="text-xs text-gray-400 ml-2">(${item.size})</span>` : ''}
+                            </div>
+                            <span class="font-bold text-brand-navy">₦${(item.price * item.quantity).toLocaleString()}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            
+            <!-- Order Summary -->
+            <div class="bg-gray-50 rounded-lg p-4">
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Subtotal</span>
+                        <span>₦${order.subtotal.toLocaleString()}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Delivery Fee</span>
+                        <span>${order.deliveryFee === 0 ? 'Free' : '₦' + order.deliveryFee.toLocaleString()}</span>
+                    </div>
+                    <div class="flex justify-between pt-2 border-t border-gray-200">
+                        <span class="font-bold text-brand-navy">Total</span>
+                        <span class="font-bold text-brand-navy text-lg">₦${order.total.toLocaleString()}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Payment Method -->
+            <div class="mt-3 text-xs text-gray-500">
+                <i class="fa-solid fa-credit-card mr-2"></i>
+                Paid via ${order.paymentMethod?.toUpperCase() || 'Paystack'}
+            </div>
+        </div>
+    `;
+}
+
+        async function renderAdminDashboard() {
+            if (!isAdmin) { showToast("Access Denied - Admin Only"); router('home'); return; }
+            const app = document.getElementById("app");
+            app.innerHTML = `<div class="px-2 md:px-4 py-6 md:py-10 max-w-7xl mx-auto animate-fade-in"><div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8"><h1 class="font-serif text-2xl md:text-4xl font-bold text-brand-navy mb-4 md:mb-0">Admin Dashboard</h1><div class="flex gap-2 md:gap-4 overflow-x-auto w-full md:w-auto"><button onclick="renderAdminDashboard()" class="admin-nav-btn active whitespace-nowrap"><i class="fa-solid fa-box mr-2"></i>All Orders</button><button onclick="router('home')" class="admin-nav-btn border border-gray-300 whitespace-nowrap"><i class="fa-solid fa-store mr-2"></i>View Store</button><button onclick="logout()" class="admin-nav-btn border border-red-300 text-red-600 whitespace-nowrap"><i class="fa-solid fa-sign-out-alt mr-2"></i>Logout</button></div></div><div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8"><div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100"><p class="text-sm text-gray-500">Total Orders</p><p class="text-2xl font-bold text-brand-navy" id="total-orders">-</p></div><div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100"><p class="text-sm text-gray-500">Pending</p><p class="text-2xl font-bold text-yellow-600" id="pending-orders">-</p></div><div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100"><p class="text-sm text-gray-500">Processing</p><p class="text-2xl font-bold text-blue-600" id="processing-orders">-</p></div>   <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+        <p class="text-sm text-gray-500">Confirmed</p>
+        <p class="text-2xl font-bold text-purple-600" id="confirmed-orders">-</p>
+    </div><div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100"><p class="text-sm text-gray-500">Delivered</p><p class="text-2xl font-bold text-green-600" id="delivered-orders">-</p></div></div><div class="mb-6"><input type="text" id="order-search" placeholder="Search orders by ID or customer name..." class="w-full md:w-96 px-4 py-2 border border-gray-300 rounded-lg" onkeyup="filterAdminOrders()"></div><div id="admin-orders-container" class="space-y-4"><div class="text-center py-8"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-navy mx-auto"></div><p class="text-gray-500 mt-4">Loading orders...</p></div></div></div>`;
+            await loadAdminOrders();
+        }
+
+        async function loadAdminOrders() {
+            const orders = await getAllOrders();
+            const container = document.getElementById("admin-orders-container");
+            if (!container) return;
+            if (orders.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 bg-white rounded-lg border border-gray-100"><i class="fa-solid fa-inbox text-4xl text-gray-300 mb-4"></i><p class="text-gray-500">No orders yet</p></div>`;
+                updateAdminStats([]);
+                return;
+            }
+            window.adminOrders = orders;
+            updateAdminStats(orders);
+            renderAdminOrderCards(orders);
+        }
+
+        function updateAdminStats(orders) {
+            document.getElementById("total-orders").textContent = orders.length;
+            document.getElementById("pending-orders").textContent = orders.filter(o => o.status === 'pending').length;
+            document.getElementById("processing-orders").textContent = orders.filter(o => o.status === 'processing').length;
+              document.getElementById("confirmed-orders").textContent = orders.filter(o => o.status === 'confirmed').length;
+            document.getElementById("delivered-orders").textContent = orders.filter(o => o.status === 'delivered').length;
+        }
+
+        function renderAdminOrderCards(orders) {
+            const container = document.getElementById("admin-orders-container");
+            container.innerHTML = orders.map(order => `
+                <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4 md:p-6 order-card">
+                    <div class="flex flex-col md:flex-row justify-between mb-4">
+                        <div>
+                            <h3 class="font-bold text-brand-navy">Order #${order.orderId}</h3>
+                            <p class="text-sm text-gray-500">${formatDate(order.createdAt)}</p>
+                            <p class="text-sm text-gray-600 mt-1"><strong>Customer:</strong> ${order.customerName || order.customer?.firstName + ' ' + order.customer?.lastName || 'N/A'}</p>
+                            <p class="text-sm text-gray-600"><strong>Email:</strong> ${order.customerEmail || order.customer?.email || 'N/A'}</p>
+                            <p class="text-sm text-gray-600"><strong>Phone:</strong> ${order.customer?.phone || 'N/A'}</p>
+                        </div>
+                        <div class="flex items-start gap-2 mt-4 md:mt-0">
+                            <select onchange="updateOrderStatus('${order.id}', this.value)" class="px-3 py-1 border border-gray-300 rounded text-sm">
+                                <option value="pending" ${order.status === 'pending' ? 'selected' : ''}>Pending</option>
+                                <option value="processing" ${order.status === 'processing' ? 'selected' : ''}>Processing</option>
+                                <option value="confirmed" ${order.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                                <option value="shipped" ${order.status === 'shipped' ? 'selected' : ''}>Shipped</option>
+                                <option value="delivered" ${order.status === 'delivered' ? 'selected' : ''}>Delivered</option>
+                                <option value="cancelled" ${order.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                            </select>
+                            <button onclick="deleteOrder('${order.id}')" class="px-3 py-1 bg-red-50 text-red-600 rounded text-sm hover:bg-red-100"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="border-t border-gray-100 pt-4">
+                        <h4 class="font-bold text-sm text-gray-700 mb-2">Delivery Address:</h4>
+                        <p class="text-sm text-gray-600">${order.customer?.address || 'N/A'}, ${order.customer?.city || ''}, ${order.customer?.state || ''}</p>
+                        ${order.customer?.mapLat && order.customer?.mapLng ? `<a href="https://www.openstreetmap.org/?mlat=${order.customer.mapLat}&mlon=${order.customer.mapLng}#map=16/${order.customer.mapLat}/${order.customer.mapLng}" target="_blank" class="text-sm text-blue-600 hover:underline">View on Map</a>` : ''}
+                    </div>
+                    <div class="border-t border-gray-100 pt-4 mt-4">
+                        <h4 class="font-bold text-sm text-gray-700 mb-2">Items:</h4>
+                        <div class="space-y-2">
+                            ${order.items.map(item => `
+                                <div class="flex justify-between text-sm">
+                                    <span>${item.name} x${item.quantity} ${item.size ? `(${item.size})` : ''}</span>
+                                    <span class="font-medium">₦${(item.price * item.quantity).toLocaleString()}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="border-t border-gray-100 pt-4 mt-4 flex justify-between items-center">
+                        <span class="text-sm text-gray-600">Payment: ${order.paymentMethod}</span>
+                        <span class="font-bold text-brand-navy text-lg">₦${order.total.toLocaleString()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterAdminOrders() {
+            const searchTerm = document.getElementById('order-search')?.value.toLowerCase() || '';
+            const orders = window.adminOrders || [];
+            const filtered = orders.filter(order => 
+                order.orderId.toLowerCase().includes(searchTerm) ||
+                (order.customerName || '').toLowerCase().includes(searchTerm) ||
+                (order.customer?.firstName || '').toLowerCase().includes(searchTerm) ||
+                (order.customer?.lastName || '').toLowerCase().includes(searchTerm)
+            );
+            renderAdminOrderCards(filtered);
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const original = btn.innerText;
+            btn.innerText = "Sending..."; btn.disabled = true;
+            setTimeout(() => {
+                btn.innerText = "Message Sent!"; btn.classList.add("bg-green-600"); e.target.reset();
+                setTimeout(() => { btn.innerText = original; btn.disabled = false; btn.classList.remove("bg-green-600"); }, 3000);
+            }, 1500);
+        }
+
+        // ---------- INITIALIZATION ----------
+        document.addEventListener("DOMContentLoaded", () => {
+            router("home");
+            updateCartUI();
+            updateWishlistUI();
+            document.querySelectorAll('input[name="locationType"]').forEach((radio) => radio.addEventListener("change", showMapForLocation));
+            document.getElementById("delivery-state")?.addEventListener("change", showMapForLocation);
+        });
+    </script>
+</body>
+</html>
